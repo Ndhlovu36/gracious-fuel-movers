@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Gracious Fuel Movers | Fuel Delivery - Pi Only</title>
+<meta name="description" content="Order diesel, petrol & paraffin for delivery in Johannesburg. 100% Pi Payment Only. No Cash, No Fiat." />
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<style>
+  body{margin:0;font-family:Arial,sans-serif;background:#f8f9ff;color:#222}
+  header{background:#5b21b6;color:#fff;padding:0 0 20px;text-align:center;overflow:hidden}
+  header h1{margin:16px 0 0;font-size:28px} header p{opacity:.9;margin:6px 0}
+  .hero{width:100%;height:220px;object-fit:cover;display:block;background:#3b1470}
+  .hero-fallback{height:180px;background:linear-gradient(135deg,#5b21b6,#7B3FF2);display:flex;align-items:center;justify-content:center;font-size:60px}
+  .wrap{max-width:520px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:14px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  label{font-weight:bold;font-size:13px} input,select{width:100%;padding:13px;margin:8px 0 12px;border:1px solid #ddd;border-radius:10px;box-sizing:border-box;font-size:16px}
+  .btn{background:#7B3FF2;color:#fff;border:0;padding:15px;width:100%;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer}
+  .price{background:#f1eaff;padding:14px;border-radius:10px;line-height:1.6}
+  .badge{display:inline-block;background:#FFD700;color:#000;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:bold}
+  .badge-pi{display:inline-block;background:#000;color:#FFD700;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:bold;margin-top:8px}
+  .fuel-grid{display:flex;gap:8px;margin:8px 0 12px}
+  .fuel-opt{flex:1;text-align:center;padding:10px 4px;border:2px solid #ddd;border-radius:10px;font-size:13px;cursor:pointer;background:#fff}
+  .fuel-opt.active{border-color:#7B3FF2;background:#f1eaff;font-weight:bold}
+  footer{text-align:center;padding:20px;font-size:12px;color:#777}
+  footer a{color:#7B3FF2;text-decoration:none;margin:0 6px}
+  .wa{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;padding:14px 18px;border-radius:50px;text-decoration:none;font-weight:bold;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:99}
+</style>
+</head>
+<body>
+<header>
+  <img class="hero" src="IMG-20261208-WA5371.jpg" alt="Gracious Fuel Movers Tanker" onerror="this.style.display='none';document.getElementById('fallbackHero').style.display='flex'">
+  <div id="fallbackHero" class="hero-fallback" style="display:none">⛽🚛</div>
+  <h1>Gracious Fuel Movers</h1>
+  <p>Fuel Delivery - Pi Only</p>
+  <span class="badge">⚡ Same-Day Delivery in Johannesburg</span><br>
+  <span class="badge-pi">π 100% PI PAYMENT - NO CASH - NO FIAT</span>
+  <p style="font-size:13px">WhatsApp Help: +27607263726 | graciousfuelmovers@gmail.com</p>
+</header>
+<div class="wrap">
+  <div class="card">
+    <h2 style="margin-top:0">Book Fuel Delivery</h2>
+    <p style="font-size:13px;background:#000;color:#FFD700;padding:10px;border-radius:8px;text-align:center;font-weight:bold">π PI ONLY - We do NOT accept Cash, EFT or Card</p>
+    <label>Fuel Type - Tap to Select</label>
+    <div class="fuel-grid">
+      <div class="fuel-opt active" onclick="setFuel('Diesel',this)">⛽<br>Diesel<br><small>0.063 π/L</small></div>
+      <div class="fuel-opt" onclick="setFuel('Petrol 95',this)">⛽<br>Petrol 95<br><small>0.069 π/L</small></div>
+      <div class="fuel-opt" onclick="setFuel('Petrol 93',this)">⛽<br>Petrol 93<br><small>0.066 π/L</small></div>
+      <div class="fuel-opt" onclick="setFuel('Paraffin',this)">🛢️<br>Paraffin<br><small>0.051 π/L</small></div>
+    </div>
+    <select id="fuel" style="display:none"><option>Diesel</option><option>Petrol 95</option><option>Petrol 93</option><option>Paraffin</option></select>
+    <label>Litres (Min 50L)</label>
+    <input id="litres" type="number" value="500" min="50" step="50" />
+    <label>Delivery Address</label>
+    <input id="address" placeholder="e.g. Soweto, Johannesburg" />
+    <label>Phone Number</label>
+    <input id="phone" placeholder="e.g. 060 726 3726" />
+    <div class="price" id="summary"></div>
+    <br/>
+    <button class="btn" onclick="payWithPi()">Pay With Pi (π) - Pi Only</button>
+    <p id="status" style="text-align:center;font-size:13px"></p>
+    <p style="font-size:12px;color:#777;text-align:center">You must have Pi in your Pi Wallet. Open this app in Pi Browser to pay.</p>
+  </div>
+  <div class="card">
+    <h3>How It Works - Pi Only</h3>
+    <p>1. Choose fuel + litres<br>2. Pay 100% with Pi<br>3. We assign nearest driver<br>4. Track tanker live on WhatsApp</p>
+    <p><b>Delivery:</b> Johannesburg, Soweto, Roodepoort, Sandton, Midrand<br><b>Hours:</b> Mon-Sat 7am - 7pm</p>
+    <p><b>Fleet:</b> Scania Tankers, Toyota GD6 Bakkies, Toyota Roadside Vans<br>All Gauteng GP Plated - GFM Fleet</p>
+    <p><b>Need help?</b> WhatsApp us on +27607263726 - Help only, no orders via WhatsApp</p>
+  </div>
+</div>
+<footer>
+  <a href="privacy.html">Privacy</a> | <a href="terms.html">Terms</a> | <a href="legal.html">Legal</a> | <a href="report.html">Report</a>
+  <p>WhatsApp Help: <a href="https://wa.me/27607263726">+27607263726</a> | Email: graciousfuelmovers@gmail.com</p>
+  <p>© 2026 Gracious Fuel Movers - Johannesburg, South Africa - Pi Only</p>
+</footer>
+<a class="wa" href="https://wa.me/27607263726?text=Hi%20Gracious%20Fuel%20Movers%2C%20I%20need%20help%20with%20my%20Pi%20order">WhatsApp Help</a>
+<script>
+  if(window.Pi){ Pi.init({version:"2.0", sandbox:false}); }
+  const piPrices={Diesel:0.063,"Petrol 95":0.069,"Petrol 93":0.066,Paraffin:0.051};
+  const piDeliveryFee=0.43;
+  const orderId='GFM-'+Math.floor(Math.random()*90000+10000);
+  function setFuel(val, el){
+    document.getElementById('fuel').value=val;
+    document.querySelectorAll('.fuel-opt').forEach(d=>d.classList.remove('active'));
+    el.classList.add('active');
+    calc();
+  }
+  function calc(){
+    const f=document.getElementById('fuel').value;
+    const l=Number(document.getElementById('litres').value||0);
+    const fuelPi=l*piPrices[f];
+    const delivery = l>=2000 ? 0 : piDeliveryFee;
+    const totalPi=fuelPi+delivery;
+    document.getElementById('summary').innerHTML=`<b>${l}L ${f}</b><br>Fuel: ${fuelPi.toFixed(3)} π<br>Delivery: ${delivery===0?'FREE': delivery.toFixed(2)+' π'} ${l>=2000?'(Free over 2000L)':''}<br><b>Total: ${totalPi.toFixed(3)} π - PI ONLY</b><br><small>Order: ${orderId}</small>`;
+    return {f,l,totalPi,delivery};
+  }
+  document.getElementById('fuel').onchange=calc; document.getElementById('litres').oninput=calc; calc();
+  async function payWithPi(){
+    const d=calc();
+    const addr=document.getElementById('address').value;
+    const phone=document.getElementById('phone').value;
+    if(!addr){ alert('Please enter delivery address'); return; }
+    if(d.l<50){ alert('Minimum order is 50 litres'); return; }
+    if(!window.Pi){ alert('Please open this app in Pi Browser to pay with Pi'); return; }
+    document.getElementById('status').innerText='Connecting to Pi...';
+    try{
+      await Pi.authenticate(['username','payments'], ()=>{});
+      await Pi.createPayment({amount:parseFloat(d.totalPi.toFixed(3)), memo:`${d.l}L ${d.f} - ${orderId} - Pi Only`, metadata:{orderId:orderId, litres:d.l, fuel:d.f, address:addr, phone:phone, totalPi:d.totalPi, paymentType:'Pi Only'}}, {
+        onReadyForServerApproval:(id)=>{ document.getElementById('status').innerText='Payment awaiting approval: '+id; },
+        onReadyForServerCompletion:(id,txid)=>{ document.getElementById('status').innerText='Payment Success! TXID: '+txid+' - Driver will be assigned shortly. WhatsApp us on +27607263726 for tracking'; },
+        onCancel:()=>{ document.getElementById('status').innerText='Payment cancelled'; },
+        onError:(e)=>{ document.getElementById('status').innerText='Error: '+e.message; }
+      });
+    }catch(e){ document.getElementById('status').innerText='Pi Login Failed. Open in Pi Browser.'; }
+  }
+</script>
+</body>
+</html>
